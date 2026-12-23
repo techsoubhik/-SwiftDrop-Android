@@ -694,13 +694,15 @@ fun createConnectionCallback(
                             onFileNameReceived(currentFileName)
                         }
                     } else if (payload.type == Payload.Type.FILE) {
-                        val inputStream = payload.asFile()?.asInputStream()
-                        if (inputStream != null) {
+                        val javaFile = payload.asFile()?.asJavaFile()
+                        if (javaFile != null) {
                             try {
                                 val downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
                                 val outFile = File(downloadsDir, currentFileName)
-                                FileOutputStream(outFile).use { output ->
-                                    inputStream.copyTo(output)
+                                javaFile.inputStream().use { inputStream ->
+                                    FileOutputStream(outFile).use { output ->
+                                        inputStream.copyTo(output)
+                                    }
                                 }
                                 onFileSaved(currentFileName)
                                 Toast.makeText(context, "Saved: $currentFileName", Toast.LENGTH_SHORT).show()
